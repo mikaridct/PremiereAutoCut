@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premiere Auto-Cut Builder v6.8 — Setup Guide</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --card: #161b23;
+    --elev: #1d2430;
+    --border: #283140;
+    --text: #e6ebf2;
+    --muted: #8f9bb0;
+    --accent: #3b82f6;
+    --accent-soft: #1d4ed826;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 20px 56px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.58;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #161c26 0%, #11161f 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+  header h1 { margin: 0; font-size: 22px; color: #f8fafc; }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+  .badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid #2563eb66;
+    color: #93c5fd;
+  }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  h2 { margin: 0 0 10px; font-size: 16px; color: #93c5fd; }
+  p, li { font-size: 14px; color: #dbe2ec; }
+  ol, ul { margin: 8px 0 0; padding-left: 20px; }
+  li { margin-bottom: 8px; }
+  code {
+    background: #0b0e13;
+    border: 1px solid #242d3b;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    font-size: 12.5px;
+    color: #bfdbfe;
+  }
+  .callout {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #b4530966;
+    background: #b453091f;
+    color: #fde68a;
+    font-size: 13px;
+  }
+  .callout-ok {
+    border-color: #16a34a66;
+    background: #15803d22;
+    color: #bbf7d0;
+  }
+  .muted { color: var(--muted); font-size: 13px; }
+  a { color: #60a5fa; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Premiere Pro Auto-Cut Builder — Post-Install Setup Guide</h1>
+    <p>Python 3.11, PyTorch CUDA, Whisper, SigLIP2, FFmpeg, Ollama, and qwen2.5:7b are installed automatically. Complete the two steps below if your scripts use Google Drive or YouTube links.</p>
+    <span class="badge">v6.8.0 &middot; RTX GPU Edition</span>
+  </header>
+
+  <section>
+    <h2>1. Google Drive API Token Setup (Only for Google Drive links)</h2>
+    <p class="muted">Skip this section if your scripts only use YouTube links or local video files.</p>
+    <ol>
+      <li>Open <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a> and sign in with your Google account.</li>
+      <li>Create a new project (e.g., <code>PremiereAutoCut</code>) and select it at the top of the page.</li>
+      <li>Go to <strong>APIs &amp; Services &rarr; Library</strong>, search for <strong>Google Drive API</strong>, and click <strong>Enable</strong>.</li>
+      <li>Go to <strong>Google Auth Platform / OAuth consent screen</strong>:
+        <ul>
+          <li>Choose <strong>External</strong>, enter an app name and your email, and save.</li>
+          <li>Under <strong>Test users</strong> (or Audience), add your own Gmail address so Google allows you to sign in while the app is in Testing mode.</li>
+        </ul>
+      </li>
+      <li>Go to <strong>APIs &amp; Services &rarr; Credentials &rarr; Create Credentials &rarr; OAuth client ID</strong>:
+        <ul>
+          <li>Application type: <strong>Desktop app</strong></li>
+          <li>Click <strong>Create</strong>, then click <strong>Download JSON</strong>.</li>
+        </ul>
+      </li>
+      <li>Rename the downloaded file to <code>credentials.json</code>.</li>
+      <li>Open the Start Menu shortcut <strong>Open PremiereAutoCut Folder</strong> (or paste <code>%LOCALAPPDATA%\PremiereAutoCut</code> into File Explorer's address bar) and copy <code>credentials.json</code> right inside that folder next to <code>app.py</code>.</li>
+      <li>The first time you run a script with a Google Drive link, a browser tab opens asking for read-only Drive access. Sign in (click <em>Advanced &rarr; Continue</em> if Google shows an unverified personal-app warning) and it saves <code>token.json</code> automatically.</li>
+    </ol>
+    <div class="callout">
+      <strong>Keep these private:</strong> Do not share your <code>credentials.json</code> or <code>token.json</code> files. If Drive access later expires or gets revoked, delete <code>token.json</code> inside the app folder and run again to sign back in.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. YouTube Downloads via Firefox (No cookies.txt Needed)</h2>
+    <p>Firefox allows <code>yt-dlp</code> to read your YouTube session directly without the database-lock errors Chrome and Edge often hit on Windows.</p>
+    <ol>
+      <li>Install <a href="https://www.mozilla.org/firefox/" target="_blank">Mozilla Firefox</a> if it is not already installed.</li>
+      <li>Open Firefox and sign in to <strong>YouTube</strong>.</li>
+      <li>Launch <strong>Premiere Auto-Cut Builder</strong> from the Desktop shortcut.</li>
+      <li>On either tab (<em>Cartoon / Video Essay</em> or <em>Ex-Cop / True Crime</em>), leave the <strong>YT Cookies / Auth / Cookies</strong> dropdown set to <code>Firefox</code> (default).</li>
+      <li>Click <strong>Generate</strong> — you do not need to keep Firefox open once signed in.</li>
+    </ol>
+    <div class="callout callout-ok">
+      <strong>Tip:</strong> Downloaded VP9/AV1 videos are converted automatically to Premiere-ready H.264 MP4s via NVENC.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. First-Run Notes &amp; Quick Troubleshooting</h2>
+    <ul>
+      <li><strong>First run downloads AI weights once:</strong> Whisper (<code>large-v3-turbo</code>) and Vision (<code>SigLIP2-SO400M-16-384</code>) download automatically the first time you click Generate, then stay cached locally.</li>
+      <li><strong>Ollama starts automatically:</strong> Launching via the Desktop shortcut automatically starts Ollama on <code>127.0.0.1:11434</code> if it is not already running.</li>
+      <li><strong>Interrupted or partial setup:</strong> Double-click <code>repair_setup.bat</code> inside <code>%LOCALAPPDATA%\PremiereAutoCut</code> to resume missing packages, FFmpeg, or the <code>qwen2.5:7b</code> Ollama model.</li>
+      <li><strong>Install log:</strong> If anything fails during installation, check <code>install_log.txt</code> inside the app folder.</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>
