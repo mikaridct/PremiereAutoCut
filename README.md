@@ -8,4 +8,4 @@ How to build PremiereAutoCut_Setup.exe on your Windows PC:
 4. Run Output\PremiereAutoCut_Setup.exe to install.
 
 
-Can also just download the PremiereAutoCut_Setup.exe and run it.
+Can also just download the PremiereAutoCut_Setup.exe on Releases and run it.
